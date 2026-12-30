@@ -1,36 +1,39 @@
-// 电信口令兑换：模板由抓包脚本存本地 telecom_convert_tpl，凭证不出手机
+// 电信口令兑换（多号）：模板由抓包脚本按尾号存本地，凭证不出手机
 const CODES = ["羊帆电信", "福羊添翼", "电信年末福利"];
-const tplRaw = $persistentStore.read("telecom_convert_tpl");
-if (!tplRaw) {
+let keys = [];
+try { keys = JSON.parse($persistentStore.read("telecom_tpl_list") || "[]"); } catch (e) {}
+if (!keys.length && $persistentStore.read("telecom_convert_tpl")) keys = ["telecom_convert_tpl"];
+if (!keys.length) {
   $notification.post("电信口令兑换", "还没有模板", "先在电信App手动兑一次任意口令抓模板");
   $done();
 } else {
-  const tpl = JSON.parse(tplRaw);
+  const jobs = [];
+  keys.forEach(k => {
+    try {
+      const tpl = JSON.parse($persistentStore.read(k));
+      const tel = (JSON.parse(tpl.body).telephone || "").substr(-4);
+      CODES.forEach(code => jobs.push({ tpl, tel, code }));
+    } catch (e) {}
+  });
   let i = 0;
   const results = [];
   function next() {
-    if (i >= CODES.length) {
-      $notification.post("电信口令兑换", "完成", results.join("；"));
+    if (i >= jobs.length) {
+      $notification.post("电信口令兑换", keys.length + "个号完成", results.join("；"));
       $done();
       return;
     }
-    const code = CODES[i++];
-    let body = tpl.body;
-    try {
-      const obj = JSON.parse(body);
-      if ("code" in obj) obj.code = code;
-      body = JSON.stringify(obj);
-    } catch (e) {
-      body = body.replace(/=[^&]*[\u4e00-\u9fa5][^&]*/, "=" + encodeURIComponent(code));
-    }
-    $httpClient.post({ url: tpl.url, headers: tpl.headers, body: body }, (err, resp, data) => {
+    const job = jobs[i++];
+    const obj = JSON.parse(job.tpl.body);
+    obj.code = job.code;
+    $httpClient.post({ url: job.tpl.url, headers: job.tpl.headers, body: JSON.stringify(obj) }, (err, resp, data) => {
       let msg = "请求失败";
       try {
         const j = JSON.parse(data);
-        msg = j.errorMsg || j.msg || j.message || (j.success ? "兑换成功" : "失败"+(j.errorCode||""));
-      } catch (e) { if (data) msg = data.substr(0, 60); }
-      results.push(code + ":" + msg);
-      setTimeout(next, 1500);
+        msg = j.errorMsg || j.msg || (j.success ? "兑换成功" : "失败" + (j.errorCode || ""));
+      } catch (e) { if (data) msg = data.substr(0, 40); }
+      results.push(job.tel + " " + job.code + ":" + msg);
+      setTimeout(next, 1200);
     });
   }
   next();
