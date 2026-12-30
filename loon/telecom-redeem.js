@@ -11,7 +11,7 @@ if (!keys.length) {
   keys.forEach(k => {
     try {
       const tpl = JSON.parse($persistentStore.read(k));
-      const tel = (JSON.parse(tpl.body).telephone || "").substr(-4);
+      const LABELS={"telecom_tpl_9536":"9536","telecom_tpl_8836":"8836"}; const tel = LABELS[k] || ("号"+(keys.indexOf(k)+1));
       CODES.forEach(code => jobs.push({ tpl, tel, code }));
     } catch (e) {}
   });
