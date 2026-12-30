@@ -18,9 +18,7 @@ if (!tplRaw) {
     let body = tpl.body;
     try {
       const obj = JSON.parse(body);
-      for (const k in obj) {
-        if (typeof obj[k] === "string" && /[\u4e00-\u9fa5]/.test(obj[k])) obj[k] = code;
-      }
+      if ("code" in obj) obj.code = code;
       body = JSON.stringify(obj);
     } catch (e) {
       body = body.replace(/=[^&]*[\u4e00-\u9fa5][^&]*/, "=" + encodeURIComponent(code));
