@@ -1,0 +1,6 @@
+#!name=电信口令兑换
+#!desc=每天9点自动兑换话费口令；先手动兑一次抓模板，凭证只存手机本地
+#!author=xixi1012
+
+[Script]
+cron "5 9 * * *" then script("https://raw.githubusercontent.com/xixi1012/proxy-scripts/main/loon/telecom-redeem.js") with timeout=60, tag="电信口令兑换", enable=true
