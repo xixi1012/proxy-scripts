@@ -19,7 +19,8 @@ if (!keys.length) {
   const results = [];
   function next() {
     if (i >= jobs.length) {
-      $notification.post("电信口令兑换", keys.length + "个号兑完", results.length ? results.join("；") : "都兑过了");
+      const tails=jobs.map(j=>j.tel).filter((v,i,a)=>a.indexOf(v)===i).join("、");
+      $notification.post("电信口令兑换", tails+" 兑完", results.length ? results.join("；") : "都兑过了");
       $done();
       return;
     }
