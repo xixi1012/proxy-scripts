@@ -33,8 +33,7 @@ if (!keys.length) {
         const j = JSON.parse(data);
         msg = j.errorMsg || j.msg || (j.success ? "兑换成功" : "失败" + (j.errorCode || ""));
       } catch (e) { if (data) msg = data.substr(0, 40); }
-      if (msg.indexOf("成功")>-1) results.push(job.tel + " " + job.code + " 成功");
-      else if (msg.indexOf("已使用")<0 && msg.indexOf("上限")<0) results.push(job.tel + " " + job.code + ":" + msg);
+      results.push(job.tel + " " + job.code + ":" + msg);
       setTimeout(next, 1200);
     });
   }
