@@ -1,0 +1,6 @@
+#!name=吾爱破解自动签到
+#!desc=每天9点自动签到；先在Safari登录吾爱破解抓凭证，凭证只存手机本地
+#!author=xixi1012
+
+[Script]
+cron "0 9 * * *" then script("https://raw.githubusercontent.com/xixi1012/loon-scripts/main/wuai-sign.js") with timeout=30, tag="吾爱破解-签到", enable=true
