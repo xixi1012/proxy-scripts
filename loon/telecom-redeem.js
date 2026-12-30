@@ -19,7 +19,7 @@ if (!keys.length) {
   const results = [];
   function next() {
     if (i >= jobs.length) {
-      $notification.post("电信口令兑换", keys.length + "个号完成", results.join("；"));
+      $notification.post("电信口令兑换", keys.length + "个号兑完", results.length ? results.join("；") : "都兑过了");
       $done();
       return;
     }
@@ -32,7 +32,8 @@ if (!keys.length) {
         const j = JSON.parse(data);
         msg = j.errorMsg || j.msg || (j.success ? "兑换成功" : "失败" + (j.errorCode || ""));
       } catch (e) { if (data) msg = data.substr(0, 40); }
-      results.push(job.tel + " " + job.code + ":" + msg);
+      if (msg.indexOf("成功")>-1) results.push(job.tel + " " + job.code + " 成功");
+      else if (msg.indexOf("已使用")<0 && msg.indexOf("上限")<0) results.push(job.tel + " " + job.code + ":" + msg);
       setTimeout(next, 1200);
     });
   }
