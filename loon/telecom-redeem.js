@@ -27,7 +27,7 @@ if (!tplRaw) {
       let msg = "请求失败";
       try {
         const j = JSON.parse(data);
-        msg = j.msg || j.message || j.respDesc || JSON.stringify(j).substr(0, 60);
+        msg = j.errorMsg || j.msg || j.message || (j.success ? "兑换成功" : "失败"+(j.errorCode||""));
       } catch (e) { if (data) msg = data.substr(0, 60); }
       results.push(code + ":" + msg);
       setTimeout(next, 1500);
