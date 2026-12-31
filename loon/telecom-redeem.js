@@ -4,7 +4,7 @@ let keys = [];
 try { keys = JSON.parse($persistentStore.read("telecom_tpl_list") || "[]"); } catch (e) {}
 if (!keys.length && $persistentStore.read("telecom_convert_tpl")) keys = ["telecom_convert_tpl"];
 if (!keys.length) {
-  $notification.post("电信口令兑换", "还没有模板", "先在电信App手动兑一次任意口令抓模板");
+  console.log(results.join(" | ")); $notification.post("电信口令兑换", "还没有模板", "先在电信App手动兑一次任意口令抓模板");
   $done();
 } else {
   const jobs = [];
@@ -20,7 +20,7 @@ if (!keys.length) {
   function next() {
     if (i >= jobs.length) {
       const tails=jobs.map(j=>j.tel).filter((v,i,a)=>a.indexOf(v)===i).join("、");
-      $notification.post("电信口令兑换", tails+" 兑完", results.length ? results.join("；") : "都兑过了");
+      console.log(results.join(" | ")); $notification.post("电信口令兑换", tails+" 兑完", results.length ? results.join("；") : "都兑过了");
       $done();
       return;
     }
